@@ -1,0 +1,170 @@
+# Network Scanner
+
+A Python-based local network scanning tool that uses **ARP requests** to discover active devices on a specified network. The scanner retrieves the IP address, MAC address, and hostname of responsive devices and displays the results in a formatted table.
+
+## Features
+
+* Scans a network using **CIDR notation**
+* Uses **ARP requests** to discover active hosts
+* Retrieves:
+
+  * IP Address
+  * MAC Address
+  * Hostname
+* Uses **multithreading** to perform scans concurrently
+* Uses a thread-safe queue for distributing IP addresses among workers
+* Displays results in a clean tabular format
+* Limits the scan to the **first 10 usable host addresses** for controlled testing
+
+## Technologies Used
+
+* **Python**
+* **Scapy** — ARP packet creation and network communication
+* **Socket** — hostname resolution
+* **ipaddress** — CIDR/network address handling
+* **Threading** — concurrent network scanning
+* **Queue** — thread-safe task management
+* **PrettyTable** — formatted terminal output
+
+## How It Works
+
+The scanner follows this workflow:
+
+```text
+User enters CIDR network
+        ↓
+Network converted into host IPs
+        ↓
+IP addresses added to a thread-safe Queue
+        ↓
+Multiple worker threads process IPs
+        ↓
+ARP request sent to each IP
+        ↓
+Responsive devices identified
+        ↓
+MAC address retrieved
+        ↓
+Hostname resolution attempted
+        ↓
+Results displayed in a table
+```
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd network-scanner
+```
+
+Install the required dependencies:
+
+```bash
+pip install scapy prettytable
+```
+
+### Scapy / Packet Capture Permissions
+
+Scapy performs low-level packet operations, so the program may require **administrator/root privileges** depending on the operating system and network configuration.
+
+On Windows, run the terminal as **Administrator** if required.
+
+## Usage
+
+Run the program:
+
+```bash
+python network_scanner.py
+```
+
+The program will ask for a network in CIDR notation:
+
+```text
+Enter the network in CIDR format: 192.168.1.0/24
+```
+
+Example output:
+
+```text
+Scan Results:
++---------------+-------------------+----------------+
+| IP Address    | MAC Address       | Hostname       |
++---------------+-------------------+----------------+
+| 192.168.1.1   | XX:XX:XX:XX:XX:XX | router         |
+| 192.168.1.5   | XX:XX:XX:XX:XX:XX | device-name    |
++---------------+-------------------+----------------+
+```
+
+## Multithreading
+
+The scanner uses multiple worker threads to process IP addresses concurrently.
+
+A thread-safe `Queue` distributes IP addresses between workers, while a `Lock` protects the shared results list from concurrent modifications.
+
+The current implementation uses:
+
+```python
+num_threads = 10
+```
+
+This is useful because network scanning is primarily **I/O-bound**: threads can perform other scanning operations while individual network requests are waiting for responses.
+
+## Network Concepts Demonstrated
+
+This project demonstrates practical understanding of:
+
+* IPv4 addressing
+* CIDR notation
+* ARP (Address Resolution Protocol)
+* MAC addresses
+* Hostname resolution
+* Network discovery
+* Packet transmission
+* Multithreading
+* Concurrent I/O
+* Client/network communication
+
+## Limitations
+
+* The current implementation scans only the **first 10 hosts** in the specified network.
+* ARP scanning is primarily useful within the local network/broadcast domain.
+* Hostname resolution may fail for devices without resolvable hostnames.
+* Network configuration and firewall settings can affect scan results.
+* The number of threads is currently fixed at 10.
+* This is a learning/prototype project and is not intended to replace professional network discovery or security tools.
+
+## Security & Responsible Use
+
+Use this scanner **only on networks you own or have explicit authorization to test**.
+
+Network scanning can generate traffic and may trigger security monitoring systems. Always obtain appropriate permission before scanning networks that you do not control.
+
+## Project Structure
+
+```text
+network-scanner/
+│
+├── network_scanner.py
+└── README.md
+```
+
+## Future Improvements
+
+Potential improvements include:
+
+* Configurable number of threads
+* Configurable scan range
+* Export results to CSV/JSON
+* Port scanning for discovered hosts
+* Response-time measurement
+* Better hostname resolution
+* Command-line arguments instead of interactive input
+* Improved error handling and logging
+
+## Author
+
+**Vinesh**
+
+Built as a Python networking and cybersecurity project to explore ARP-based host discovery, network communication, and concurrent programming.
